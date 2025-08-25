@@ -21,6 +21,20 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 int main() {
     Game game(3000);
 
+    auto& terminal_callback = Environment::TerminalCallbackHandler::getInstance();
+
+    auto redraw = [&](int foo)
+    {
+        // Get terminal dimensions & update game settings
+        auto wsize = Environment::getTerminalSize();
+        game.set_wsize(wsize);
+
+        // Trigger immediate re-draw
+        game.draw();
+    };
+
+    terminal_callback.attach_callback(redraw);
+
     while (true) {
         game.draw();
         game.step();

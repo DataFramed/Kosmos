@@ -7,3 +7,4 @@ flamegraph.svg
 **/Release/*
 **/Debug/*
 build
+.vscode/

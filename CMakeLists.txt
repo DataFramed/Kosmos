@@ -10,7 +10,7 @@ add_compile_options(
 "$<$<COMPILE_LANGUAGE:CXX>:-Wall;-pipe>"
 )
 
-include_directories(src)
+include_directories(./src)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
@@ -24,4 +24,12 @@ elseif(${CMAKE_BUILD_TYPE} MATCHES Release)
     )
 endif()
 
-add_executable(kosmos src/main.cpp src/math/Coords.cpp src/types/CosmicObject.cpp src/utils/game.cpp src/utils/input.cpp src/utils/tui.cpp)
+add_executable(kosmos 
+    src/main.cpp 
+    src/math/Coords.cpp 
+    src/types/CosmicObject.cpp 
+    src/utils/game.cpp 
+    src/utils/input.cpp 
+    src/utils/tui.cpp 
+    src/utils/environment.cpp
+)
