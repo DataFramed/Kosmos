@@ -65,11 +65,11 @@ void Game::step() {
         }
     }
 
-    int input = getch(false);
+    using namespace Input;
+    const Command input = await_command();
 
     switch (input) {
-    case KEY_W:
-    case UP: {
+    case Command::TILT_UP: {
         x_rotation += rotation_distance;
         for (int i = 0; i < object_count; i++) {
             rotate(cosmic_objects[i].spherical_coords,
@@ -77,8 +77,7 @@ void Game::step() {
         }
         break;
     }
-    case KEY_S:
-    case DOWN: {
+    case Command::TILT_DOWN: {
         x_rotation -= rotation_distance;
         for (int i = 0; i < object_count; i++) {
             rotate(cosmic_objects[i].spherical_coords,
@@ -86,8 +85,7 @@ void Game::step() {
         }
         break;
     }
-    case KEY_D:
-    case RIGHT: {
+    case Command::TILT_RIGHT: {
         y_rotation += rotation_distance;
         for (int i = 0; i < object_count; i++) {
             rotate(cosmic_objects[i].spherical_coords, 0.0,
@@ -95,8 +93,7 @@ void Game::step() {
         }
         break;
     }
-    case KEY_A:
-    case LEFT: {
+    case Command::TILT_LEFT: {
         y_rotation -= rotation_distance;
         for (int i = 0; i < object_count; i++) {
             rotate(cosmic_objects[i].spherical_coords, 0.0,
@@ -104,7 +101,7 @@ void Game::step() {
         }
         break;
     }
-    case KEY_Q: {
+    case Command::ROTATE_CCW: {
         z_rotation -= rotation_distance;
         for (int i = 0; i < object_count; i++) {
             rotate(cosmic_objects[i].spherical_coords, 0.0, 0.0,
@@ -112,7 +109,7 @@ void Game::step() {
         }
         break;
     }
-    case KEY_E: {
+    case Command::ROTATE_CW: {
         z_rotation += rotation_distance;
         for (int i = 0; i < object_count; i++) {
             rotate(cosmic_objects[i].spherical_coords, 0.0, 0.0,
@@ -120,35 +117,35 @@ void Game::step() {
         }
         break;
     }
-    case KEY_Z: {
+    case Command::ZOOM_OUT: {
         zoom -= 1;
         if (zoom < 1)
             zoom = 1;
         break;
     }
-    case KEY_X: {
+    case Command::ZOOM_IN: {
         zoom++;
         break;
     }
-    case KEY_C: {
+    case Command::ZOOM_RESET: {
         zoom = view_radius * 2;
         break;
     }
-    case KEY_PLUS: {
+    case Command::ROTATE_FASTER: {
         rotation_distance += 0.1;
         break;
     }
-    case KEY_MINUS: {
+    case Command::ROTATE_SLOWER: {
         rotation_distance -= 0.1;
         if (rotation_distance <= 0)
             rotation_distance = 0.1;
         break;
     }
-    case KEY_ZERO: {
+    case Command::ROTATE_DEFAULT: {
         rotation_distance = 0.1;
         break;
     }
-    case KEY_SPACE: {
+    case Command::SHOW_INFO: {
         CosmicObject *target = &view[view_radius][view_radius];
         if ((*target).Seed != 0) {
             std::cout << "\033[0;0f" << ansi_escape_codes::white_color()
@@ -160,10 +157,10 @@ void Game::step() {
                       << "\nClass: " << (*target).Class
                       << "\nColor: " << (*target).Color << "#";
         }
-        getch(false);
+        Environment::await_keypress();
         break;
     }
-    case KEY_ENTER: {
+    case Command::SHOW_COORDS: {
         CosmicObject *target = &view[view_radius][view_radius];
         std::cout << (*target).spherical_coords.radius << " "
                   << (*target).spherical_coords.angle << " "

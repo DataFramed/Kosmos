@@ -20,52 +20,134 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #include <cstdio>
 #include <fcntl.h>
 #include <unistd.h>
+#include "environment.hpp"
 
-#ifdef _WIN32
-#include <conio.h>
-#endif
+enum input_codes : int {
+    // TILT_UP
+    UP = 65,
+    KEY_W = 119,
 
-#ifdef __unix__
-#include <termios.h>
+    //TILT_DOWN
+    DOWN = 66,
+    KEY_S = 115,
 
-int getch(bool echo) {
-    struct termios oldt, newt;
-    int ch;
-    tcgetattr(STDIN_FILENO, &oldt);
-    newt = oldt;
-    newt.c_lflag &= ~ICANON;
-    if (echo)
-        newt.c_lflag &= ECHO;
-    else
-        newt.c_lflag &= ~ECHO;
-    tcsetattr(STDIN_FILENO, TCSANOW, &newt);
-    ch = getchar();
-    tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
-    return ch;
-}
+    // TILT_RIGHT
+    RIGHT = 67,
+    KEY_D = 100,
 
-int kbhit() {
-    struct termios oldt, newt;
-    int ch;
-    int oldf;
+    // TILT_LEFT
+    LEFT = 68,
+    KEY_A = 97,
 
-    tcgetattr(STDIN_FILENO, &oldt);
-    newt = oldt;
-    newt.c_lflag &= ~(ICANON | ECHO);
-    tcsetattr(STDIN_FILENO, TCSANOW, &newt);
-    oldf = fcntl(STDIN_FILENO, F_GETFL, 0);
-    fcntl(STDIN_FILENO, F_SETFL, oldf | O_NONBLOCK);
+    // ROTATE_CCW
+    KEY_Q = 113,
 
-    ch = getchar();
+    // ROTATE_CW
+    KEY_E = 101,
 
-    tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
-    fcntl(STDIN_FILENO, F_SETFL, oldf);
+    // ZOOM_OUT
+    KEY_Z = 122,
 
-    if (ch != EOF) {
-        ungetc(ch, stdin);
-        return 1;
+    // ZOOM_IN
+    KEY_X = 120,
+
+    // ZOOM_RESET
+    KEY_C = 99,
+
+    // ROTATE_FASTER
+    KEY_PLUS = 61,
+
+    // ROTATE_SLOWER
+    KEY_MINUS = 45,
+
+    // ROTATE_DEFAULT
+    KEY_ZERO = 48,
+
+    // SHOW_INFO
+    KEY_SPACE = 32,
+
+    // SHOW_COORDS
+    KEY_ENTER = 10,
+
+    // Not bound
+    KEY_SHIFT_Z = 90,
+    KEY_SHIFT_X = 88,
+};
+
+using namespace Input;
+
+Command Input::await_command()
+{
+    int key = Environment::await_keypress();
+
+    switch (key)
+    {
+    case UP:
+    case KEY_W: 
+        return Command::TILT_UP;
+        break;
+    
+    case DOWN:
+    case KEY_S:
+        return Command::TILT_DOWN;
+        break;
+
+    case RIGHT:
+    case KEY_D:
+        return Command::TILT_RIGHT;
+        break;
+
+    case LEFT:
+    case KEY_A:
+        return Command::TILT_LEFT;
+        break;
+
+    case KEY_Q:
+        return Command::ROTATE_CCW;
+        break;
+
+    case KEY_E:
+        return Command::ROTATE_CW;
+        break;
+
+    case KEY_Z:
+        return Command::ZOOM_OUT;
+        break;
+
+    case KEY_X:
+        return Command::ZOOM_IN;
+        break;
+
+    case KEY_C:
+        return Command::ZOOM_RESET;
+        break;
+
+    case KEY_PLUS:
+        return Command::ROTATE_FASTER;
+        break;
+
+    case KEY_MINUS:
+        return Command::ROTATE_SLOWER;
+        break;
+
+    case KEY_ZERO:
+        return Command::ROTATE_DEFAULT;
+        break;
+
+    case KEY_SPACE:
+        return Command::SHOW_INFO;
+        break;
+
+    case KEY_ENTER:
+        return Command::SHOW_COORDS;
+        break;
+        
+    default:
+        // No key binding defined...
+        break;
     }
 
-    return 0;
+    // Unhandled keypress...
+    return Command::UNBOUND_KEY;
 }
-#endif
+

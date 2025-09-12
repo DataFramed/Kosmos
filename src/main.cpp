@@ -18,7 +18,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 #include "utils/game.hpp"
 
+using namespace Environment;
+
 int main() {
+
+    Environment::handling(InputHandling::ByKey);
+    Environment::echo(false);
+    
     Game game(3000);
 
     auto& terminal_callback = Environment::TerminalCallbackHandler::getInstance();
@@ -36,6 +42,13 @@ int main() {
     terminal_callback.attach_callback(redraw);
 
     while (true) {
+
+        if (!terminal_callback.is_active())
+        {
+            auto wsize = Environment::getTerminalSize();
+            game.set_wsize(wsize);
+        }
+
         game.draw();
         game.step();
     }
